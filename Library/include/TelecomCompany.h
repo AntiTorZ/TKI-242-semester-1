@@ -1,10 +1,15 @@
 #pragma once
 
+#include "CorporateSubscriber.h"
+#include "IndividualSubscriber.h"
+#include "InternetService.h"
 #include "Service.h"
 #include "Subscriber.h"
 #include "Tariff.h"
+#include "TvService.h"
+#include "VoiceService.h"
+#include <functional>
 #include <map>
-#include <memory>
 #include <string>
 #include <vector>
 
@@ -25,15 +30,36 @@ public:
         double percent;           ///< Доля абонентов на тарифе, %
     };
 
-    using ServiceList = std::vector<std::shared_ptr<Service>>;       ///< Коллекция услуг базового типа
-    using SubscriberList = std::vector<std::shared_ptr<Subscriber>>; ///< Коллекция абонентов базового типа
+    /** @brief Коллекция ссылок на услуги базового типа */
+    using ServiceList = std::vector<std::reference_wrapper<const Service>>;
+
+    /** @brief Коллекция ссылок на абонентов базового типа */
+    using SubscriberList = std::vector<std::reference_wrapper<const Subscriber>>;
 
 private:
     std::string name;         ///< Название компании
     std::string address;      ///< Адрес компании
-    ServiceList services;     ///< Услуги связи (объекты типов-наследников)
-    std::vector<Tariff> tariffs; ///< Тарифы компании
-    SubscriberList subscribers;  ///< Абоненты (объекты типов-наследников)
+
+    std::vector<InternetService> internetServices; ///< Услуги Интернета
+    std::vector<VoiceService> voiceServices;       ///< Услуги телефонии
+    std::vector<TvService> tvServices;             ///< Услуги телевидения
+    std::vector<Tariff> tariffs;                   ///< Тарифы компании
+    std::vector<IndividualSubscriber> individualSubscribers; ///< Абоненты-физлица
+    std::vector<CorporateSubscriber> corporateSubscribers;   ///< Абоненты-юрлица
+
+    /**
+     * @brief Проверить, занята ли услуга с таким идентификатором
+     * @param id Идентификатор услуги
+     * @return true, если услуга с таким ID уже добавлена
+     */
+    bool hasServiceId(const int id) const;
+
+    /**
+     * @brief Проверить, занят ли абонент с таким идентификатором
+     * @param id Идентификатор абонента
+     * @return true, если абонент с таким ID уже добавлен
+     */
+    bool hasSubscriberId(const int id) const;
 
     /**
      * @brief Найти тариф для изменения
@@ -41,6 +67,13 @@ private:
      * @return Ссылка на тариф
      */
     Tariff& findTariff(const int id);
+
+    /**
+     * @brief Найти абонента для изменения
+     * @param id Идентификатор абонента
+     * @return Ссылка на абонента базового типа
+     */
+    Subscriber& findSubscriber(const int id);
 
 public:
     /**
@@ -54,39 +87,65 @@ public:
     const std::string& getAddress() const; ///< Адрес компании
 
     /**
-     * @brief Добавить услугу связи
-     * @param service Услуга-наследник базового типа Service; владение передаётся компании
+     * @brief Добавить услугу Интернета (сохраняется копия)
+     * @param service Услуга
      * @return Идентификатор добавленной услуги
      */
-    int addService(const std::shared_ptr<Service>& service);
+    int addService(const InternetService& service);
+
+    /**
+     * @brief Добавить услугу телефонии (сохраняется копия)
+     * @param service Услуга
+     * @return Идентификатор добавленной услуги
+     */
+    int addService(const VoiceService& service);
+
+    /**
+     * @brief Добавить услугу телевидения (сохраняется копия)
+     * @param service Услуга
+     * @return Идентификатор добавленной услуги
+     */
+    int addService(const TvService& service);
 
     /**
      * @brief Добавить тариф (сохраняется копия)
-     * @param tariff Тариф; все его услуги должны быть добавлены в компанию
+     * @param tariff Тариф; непустой, все его услуги добавлены в компанию
      * @return Идентификатор добавленного тарифа
      */
     int addTariff(const Tariff& tariff);
 
     /**
-     * @brief Добавить абонента
-     * @param subscriber Абонент-наследник базового типа Subscriber
+     * @brief Добавить абонента — физическое лицо (сохраняется копия)
+     * @param subscriber Абонент; его тариф должен существовать
      * @return Идентификатор добавленного абонента
      */
-    int addSubscriber(const std::shared_ptr<Subscriber>& subscriber);
+    int addSubscriber(const IndividualSubscriber& subscriber);
 
-    const ServiceList& getServices() const;        ///< Все услуги связи
-    const std::vector<Tariff>& getTariffs() const; ///< Все тарифы
-    const SubscriberList& getSubscribers() const;  ///< Все абоненты
+    /**
+     * @brief Добавить абонента — юридическое лицо (сохраняется копия)
+     * @param subscriber Абонент; его тариф должен существовать
+     * @return Идентификатор добавленного абонента
+     */
+    int addSubscriber(const CorporateSubscriber& subscriber);
+
+    /**
+     * @brief Получить все услуги как коллекцию базового типа
+     * @return Ссылки на услуги (действительны до следующего addService)
+     */
+    ServiceList getServices() const;
+
+    /** @brief Получить все тарифы */
+    const std::vector<Tariff>& getTariffs() const;
+
+    /**
+     * @brief Получить всех абонентов как коллекцию базового типа
+     * @return Ссылки на абонентов (действительны до следующего addSubscriber)
+     */
+    SubscriberList getSubscribers() const;
 
     const Service& getService(const int id) const;      ///< Найти услугу по ID
     const Tariff& getTariff(const int id) const;        ///< Найти тариф по ID
     const Subscriber& getSubscriber(const int id) const;///< Найти абонента по ID
-
-    /**
-     * @brief Задание 1: список услуг связи
-     * @return Многострочный текст со сведениями обо всех услугах
-     */
-    std::string getServicesInfo() const;
 
     /**
      * @brief Задание 2: список тарифов и цена за единицу услуги
@@ -97,7 +156,7 @@ public:
     /**
      * @brief Задание 3: абоненты, обслуживаемые по данному тарифу
      * @param tariffId Идентификатор тарифа
-     * @return Список абонентов тарифа
+     * @return Ссылки на абонентов тарифа
      */
     SubscriberList getSubscribersByTariff(const int tariffId) const;
 
@@ -111,7 +170,7 @@ public:
     /**
      * @brief Задание 4: самые распространённые тарифы
      * @param topCount Сколько тарифов вернуть, больше нуля
-     * @return Тарифы, отсортированные по убыванию числа абонентов
+     * @return Тарифы с абонентами, отсортированные по убыванию их числа
      */
     std::vector<TariffShare> getMostPopularTariffs(const int topCount = 3) const;
 
@@ -161,14 +220,14 @@ public:
     /**
      * @brief Найти абонентов по имени, номеру, категории или ID
      * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return Найденные абоненты
+     * @return Ссылки на найденных абонентов
      */
     SubscriberList searchSubscribers(const std::string& query) const;
 
     /**
      * @brief Найти услуги по названию, описанию, виду услуги или ID
      * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return Найденные услуги
+     * @return Ссылки на найденные услуги
      */
     ServiceList searchServices(const std::string& query) const;
 
