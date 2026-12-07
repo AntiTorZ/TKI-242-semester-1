@@ -1,7 +1,43 @@
 #include "../include/TelecomCompany.h"
 #include "../include/TextFormat.h"
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
+
+namespace
+{
+    /**
+     * @brief Округлить доли до 0.01 % так, чтобы их сумма была ровно 100 %
+     * @param shares Доли тарифов; изменяются на месте
+     */
+    void roundPercents(std::vector<TelecomCompany::TariffShare>& shares)
+    {
+        const int unitsIn100Percent = 10000; // 100.00 % = 10000 сотых долей процента
+        std::vector<int> units(shares.size());
+        std::vector<double> rest(shares.size());
+        int given = 0;
+
+        for (std::size_t i = 0; i < shares.size(); ++i)
+        {
+            const double exact = shares[i].percent * 100.0;
+            units[i] = static_cast<int>(std::floor(exact));
+            rest[i] = exact - units[i];
+            given += units[i];
+        }
+
+        std::vector<std::size_t> order(shares.size());
+        for (std::size_t i = 0; i < order.size(); ++i)
+            order[i] = i;
+        std::stable_sort(order.begin(), order.end(),
+            [&rest](const std::size_t left, const std::size_t right) { return rest[left] > rest[right]; });
+
+        for (std::size_t k = 0; given < unitsIn100Percent && k < order.size(); ++k, ++given)
+            ++units[order[k]];
+
+        for (std::size_t i = 0; i < shares.size(); ++i)
+            shares[i].percent = units[i] / 100.0;
+    }
+}
 
 TelecomCompany::TelecomCompany(const std::string& name, const std::string& address)
     : name(name), address(address)
@@ -20,15 +56,53 @@ const std::string& TelecomCompany::getAddress() const
     return address;
 }
 
-int TelecomCompany::addService(const std::shared_ptr<Service>& service)
+bool TelecomCompany::hasServiceId(const int id) const
 {
-    if (!service)
-        throw std::invalid_argument("Услуга не создана");
-    for (const auto& existing : services)
-        if (existing->getId() == service->getId())
-            throw std::invalid_argument("Услуга с этим ID уже добавлена");
-    services.push_back(service);
-    return service->getId();
+    for (const InternetService& service : internetServices)
+        if (service.getId() == id)
+            return true;
+    for (const VoiceService& service : voiceServices)
+        if (service.getId() == id)
+            return true;
+    for (const TvService& service : tvServices)
+        if (service.getId() == id)
+            return true;
+    return false;
+}
+
+bool TelecomCompany::hasSubscriberId(const int id) const
+{
+    for (const IndividualSubscriber& subscriber : individualSubscribers)
+        if (subscriber.getId() == id)
+            return true;
+    for (const CorporateSubscriber& subscriber : corporateSubscribers)
+        if (subscriber.getId() == id)
+            return true;
+    return false;
+}
+
+int TelecomCompany::addService(const InternetService& service)
+{
+    if (hasServiceId(service.getId()))
+        throw std::invalid_argument("Услуга с этим ID уже добавлена");
+    internetServices.push_back(service);
+    return service.getId();
+}
+
+int TelecomCompany::addService(const VoiceService& service)
+{
+    if (hasServiceId(service.getId()))
+        throw std::invalid_argument("Услуга с этим ID уже добавлена");
+    voiceServices.push_back(service);
+    return service.getId();
+}
+
+int TelecomCompany::addService(const TvService& service)
+{
+    if (hasServiceId(service.getId()))
+        throw std::invalid_argument("Услуга с этим ID уже добавлена");
+    tvServices.push_back(service);
+    return service.getId();
 }
 
 int TelecomCompany::addTariff(const Tariff& tariff)
@@ -36,27 +110,42 @@ int TelecomCompany::addTariff(const Tariff& tariff)
     for (const Tariff& existing : tariffs)
         if (existing.getId() == tariff.getId())
             throw std::invalid_argument("Тариф с этим ID уже добавлен");
+    if (tariff.getServiceIds().empty())
+        throw std::invalid_argument("Тариф должен содержать хотя бы одну услугу");
     for (const int serviceId : tariff.getServiceIds())
         getService(serviceId);
     tariffs.push_back(tariff);
     return tariff.getId();
 }
 
-int TelecomCompany::addSubscriber(const std::shared_ptr<Subscriber>& subscriber)
+int TelecomCompany::addSubscriber(const IndividualSubscriber& subscriber)
 {
-    if (!subscriber)
-        throw std::invalid_argument("Абонент не создан");
-    for (const auto& existing : subscribers)
-        if (existing->getId() == subscriber->getId())
-            throw std::invalid_argument("Абонент с этим ID уже добавлен");
-    getTariff(subscriber->getTariffId());
-    subscribers.push_back(subscriber);
-    return subscriber->getId();
+    if (hasSubscriberId(subscriber.getId()))
+        throw std::invalid_argument("Абонент с этим ID уже добавлен");
+    getTariff(subscriber.getTariffId());
+    individualSubscribers.push_back(subscriber);
+    return subscriber.getId();
 }
 
-const TelecomCompany::ServiceList& TelecomCompany::getServices() const
+int TelecomCompany::addSubscriber(const CorporateSubscriber& subscriber)
 {
-    return services;
+    if (hasSubscriberId(subscriber.getId()))
+        throw std::invalid_argument("Абонент с этим ID уже добавлен");
+    getTariff(subscriber.getTariffId());
+    corporateSubscribers.push_back(subscriber);
+    return subscriber.getId();
+}
+
+TelecomCompany::ServiceList TelecomCompany::getServices() const
+{
+    ServiceList result;
+    for (const InternetService& service : internetServices)
+        result.push_back(service);
+    for (const VoiceService& service : voiceServices)
+        result.push_back(service);
+    for (const TvService& service : tvServices)
+        result.push_back(service);
+    return result;
 }
 
 const std::vector<Tariff>& TelecomCompany::getTariffs() const
@@ -64,16 +153,27 @@ const std::vector<Tariff>& TelecomCompany::getTariffs() const
     return tariffs;
 }
 
-const TelecomCompany::SubscriberList& TelecomCompany::getSubscribers() const
+TelecomCompany::SubscriberList TelecomCompany::getSubscribers() const
 {
-    return subscribers;
+    SubscriberList result;
+    for (const IndividualSubscriber& subscriber : individualSubscribers)
+        result.push_back(subscriber);
+    for (const CorporateSubscriber& subscriber : corporateSubscribers)
+        result.push_back(subscriber);
+    return result;
 }
 
 const Service& TelecomCompany::getService(const int id) const
 {
-    for (const auto& service : services)
-        if (service->getId() == id)
-            return *service;
+    for (const InternetService& service : internetServices)
+        if (service.getId() == id)
+            return service;
+    for (const VoiceService& service : voiceServices)
+        if (service.getId() == id)
+            return service;
+    for (const TvService& service : tvServices)
+        if (service.getId() == id)
+            return service;
     throw std::invalid_argument("Услуга не найдена: " + std::to_string(id));
 }
 
@@ -95,18 +195,24 @@ Tariff& TelecomCompany::findTariff(const int id)
 
 const Subscriber& TelecomCompany::getSubscriber(const int id) const
 {
-    for (const auto& subscriber : subscribers)
-        if (subscriber->getId() == id)
-            return *subscriber;
+    for (const IndividualSubscriber& subscriber : individualSubscribers)
+        if (subscriber.getId() == id)
+            return subscriber;
+    for (const CorporateSubscriber& subscriber : corporateSubscribers)
+        if (subscriber.getId() == id)
+            return subscriber;
     throw std::invalid_argument("Абонент не найден: " + std::to_string(id));
 }
 
-std::string TelecomCompany::getServicesInfo() const
+Subscriber& TelecomCompany::findSubscriber(const int id)
 {
-    std::string result = "Услуг связи: " + std::to_string(services.size()) + "\n\n";
-    for (const auto& service : services)
-        result += service->getFullInfo() + "\n";
-    return result;
+    for (IndividualSubscriber& subscriber : individualSubscribers)
+        if (subscriber.getId() == id)
+            return subscriber;
+    for (CorporateSubscriber& subscriber : corporateSubscribers)
+        if (subscriber.getId() == id)
+            return subscriber;
+    throw std::invalid_argument("Абонент не найден: " + std::to_string(id));
 }
 
 std::string TelecomCompany::getTariffsInfo() const
@@ -131,8 +237,11 @@ TelecomCompany::SubscriberList TelecomCompany::getSubscribersByTariff(const int 
 {
     getTariff(tariffId);
     SubscriberList result;
-    for (const auto& subscriber : subscribers)
-        if (subscriber->getTariffId() == tariffId)
+    for (const IndividualSubscriber& subscriber : individualSubscribers)
+        if (subscriber.getTariffId() == tariffId)
+            result.push_back(subscriber);
+    for (const CorporateSubscriber& subscriber : corporateSubscribers)
+        if (subscriber.getTariffId() == tariffId)
             result.push_back(subscriber);
     return result;
 }
@@ -142,15 +251,15 @@ std::string TelecomCompany::getSubscribersByTariffInfo(const int tariffId) const
     const SubscriberList found = getSubscribersByTariff(tariffId);
     std::string result = "Тариф «" + getTariff(tariffId).getName()
         + "», абонентов: " + std::to_string(found.size()) + "\n\n";
-    for (const auto& subscriber : found)
-        result += subscriber->getFullInfo() + "\n";
+    for (const Subscriber& subscriber : found)
+        result += subscriber.getFullInfo() + "\n";
     return result;
 }
 
 std::vector<TelecomCompany::TariffShare> TelecomCompany::getTariffDistribution() const
 {
     std::vector<TariffShare> result;
-    const int total = static_cast<int>(subscribers.size());
+    const int total = static_cast<int>(individualSubscribers.size() + corporateSubscribers.size());
     for (const Tariff& tariff : tariffs)
     {
         const int count = static_cast<int>(getSubscribersByTariff(tariff.getId()).size());
@@ -165,6 +274,9 @@ std::vector<TelecomCompany::TariffShare> TelecomCompany::getTariffDistribution()
                 return left.subscriberCount > right.subscriberCount;
             return left.tariffName < right.tariffName;
         });
+
+    if (total != 0)
+        roundPercents(result);
     return result;
 }
 
@@ -172,7 +284,12 @@ std::vector<TelecomCompany::TariffShare> TelecomCompany::getMostPopularTariffs(c
 {
     if (topCount <= 0)
         throw std::invalid_argument("Количество тарифов в списке лидеров должно быть больше нуля");
-    std::vector<TariffShare> result = getTariffDistribution();
+
+    std::vector<TariffShare> result;
+    for (const TariffShare& share : getTariffDistribution())
+        if (share.subscriberCount > 0)
+            result.push_back(share);
+
     if (result.size() > static_cast<std::size_t>(topCount))
         result.resize(static_cast<std::size_t>(topCount));
     return result;
@@ -181,6 +298,9 @@ std::vector<TelecomCompany::TariffShare> TelecomCompany::getMostPopularTariffs(c
 std::string TelecomCompany::getMostPopularTariffsInfo(const int topCount) const
 {
     const std::vector<TariffShare> leaders = getMostPopularTariffs(topCount);
+    if (leaders.empty())
+        return "Самые распространённые тарифы: абонентов нет\n";
+
     std::string result = "Самые распространённые тарифы:\n";
     int place = 0;
     for (const TariffShare& share : leaders)
@@ -191,11 +311,12 @@ std::string TelecomCompany::getMostPopularTariffsInfo(const int topCount) const
 
 std::string TelecomCompany::getTariffDistributionInfo() const
 {
-    if (subscribers.empty())
+    const int total = static_cast<int>(individualSubscribers.size() + corporateSubscribers.size());
+    if (total == 0)
         return "Абонентов нет: распределение тарифов не рассчитано\n";
 
     const std::vector<TariffShare> shares = getTariffDistribution();
-    std::string result = "Распределение тарифов среди " + std::to_string(subscribers.size()) + " абонентов:\n";
+    std::string result = "Распределение тарифов среди " + std::to_string(total) + " абонентов:\n";
     for (const TariffShare& share : shares)
         result += "«" + share.tariffName + "»: " + std::to_string(share.subscriberCount)
                 + " " + plural(share.subscriberCount, "абонент", "абонента", "абонентов")
@@ -206,15 +327,11 @@ std::string TelecomCompany::getTariffDistributionInfo() const
 bool TelecomCompany::changeTariff(const int subscriberId, const int tariffId)
 {
     getTariff(tariffId);
-    for (const auto& subscriber : subscribers)
-        if (subscriber->getId() == subscriberId)
-        {
-            if (subscriber->getTariffId() == tariffId)
-                return false;
-            subscriber->setTariff(tariffId);
-            return true;
-        }
-    throw std::invalid_argument("Абонент не найден: " + std::to_string(subscriberId));
+    Subscriber& subscriber = findSubscriber(subscriberId);
+    if (subscriber.getTariffId() == tariffId)
+        return false;
+    subscriber.setTariff(tariffId);
+    return true;
 }
 
 void TelecomCompany::setTariffPrice(const int tariffId, const int serviceId, const double price)
@@ -235,8 +352,11 @@ double TelecomCompany::calculateMonthlyCost(const int subscriberId, const std::m
 TelecomCompany::SubscriberList TelecomCompany::searchSubscribers(const std::string& query) const
 {
     SubscriberList result;
-    for (const auto& subscriber : subscribers)
-        if (subscriber->matches(query))
+    for (const IndividualSubscriber& subscriber : individualSubscribers)
+        if (subscriber.matches(query))
+            result.push_back(subscriber);
+    for (const CorporateSubscriber& subscriber : corporateSubscribers)
+        if (subscriber.matches(query))
             result.push_back(subscriber);
     return result;
 }
@@ -244,8 +364,14 @@ TelecomCompany::SubscriberList TelecomCompany::searchSubscribers(const std::stri
 TelecomCompany::ServiceList TelecomCompany::searchServices(const std::string& query) const
 {
     ServiceList result;
-    for (const auto& service : services)
-        if (service->matches(query))
+    for (const InternetService& service : internetServices)
+        if (service.matches(query))
+            result.push_back(service);
+    for (const VoiceService& service : voiceServices)
+        if (service.matches(query))
+            result.push_back(service);
+    for (const TvService& service : tvServices)
+        if (service.matches(query))
             result.push_back(service);
     return result;
 }
@@ -253,7 +379,7 @@ TelecomCompany::ServiceList TelecomCompany::searchServices(const std::string& qu
 std::string TelecomCompany::getFullInfo() const
 {
     return name + "\nАдрес: " + address
-        + "\nУслуг: " + std::to_string(services.size())
+        + "\nУслуг: " + std::to_string(internetServices.size() + voiceServices.size() + tvServices.size())
         + "\nТарифов: " + std::to_string(tariffs.size())
-        + "\nАбонентов: " + std::to_string(subscribers.size()) + "\n";
+        + "\nАбонентов: " + std::to_string(individualSubscribers.size() + corporateSubscribers.size()) + "\n";
 }
