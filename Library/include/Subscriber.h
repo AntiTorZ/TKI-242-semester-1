@@ -7,11 +7,19 @@
  */
 class Subscriber
 {
+    friend class TelecomCompany; ///< Смену тарифа разрешает только компания
+
 private:
     int id;                  ///< Уникальный идентификатор абонента
     std::string phoneNumber; ///< Номер телефона (лицевой счёт)
     int tariffId;            ///< Идентификатор тарифа обслуживания
     double balance;          ///< Баланс лицевого счёта, руб.
+
+    /**
+     * @brief Сменить тариф абонента (вызывается компанией после проверки тарифа)
+     * @param newTariffId Идентификатор нового тарифа, больше нуля
+     */
+    void setTariff(const int newTariffId);
 
 protected:
     /**
@@ -31,12 +39,6 @@ public:
     const std::string& getPhoneNumber() const;///< Номер телефона
     int getTariffId() const;                  ///< Идентификатор тарифа
     double getBalance() const;                ///< Баланс, руб.
-
-    /**
-     * @brief Сменить тариф абонента
-     * @param newTariffId Идентификатор нового тарифа, больше нуля
-     */
-    void setTariff(const int newTariffId);
 
     /**
      * @brief Пополнить баланс
