@@ -60,17 +60,4 @@ public:
      * @return Абонентская плата плюс стоимость потреблённых единиц услуг
      */
     double calculateCost(const std::map<int, double>& usage) const;
-
-    /**
-     * @brief Получить полную информацию о тарифе
-     * @return Название, абонентская плата и цены за единицу услуг
-     */
-    std::string getFullInfo() const;
-
-    /**
-     * @brief Проверить, встречается ли запрос в названии тарифа или совпадает с ID
-     * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return true, если непустой запрос найден или равен ID
-     */
-    bool matches(const std::string& query) const;
 };
