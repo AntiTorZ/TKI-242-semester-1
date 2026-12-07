@@ -95,22 +95,3 @@ double Tariff::calculateCost(const std::map<int, double>& usage) const
     }
     return total;
 }
-
-std::string Tariff::getFullInfo() const
-{
-    std::string result = "ID: " + std::to_string(id)
-        + "\nТариф: " + name
-        + "\nАбонентская плата: " + formatDouble(monthlyFee) + " руб.\n";
-    for (const auto& entry : pricePerUnit)
-        result += "  Услуга ID " + std::to_string(entry.first)
-                + ": " + formatDouble(entry.second) + " руб. за единицу\n";
-    return result;
-}
-
-bool Tariff::matches(const std::string& query) const
-{
-    if (query.empty())
-        return false;
-    return name.find(query) != std::string::npos
-        || std::to_string(id) == query;
-}
