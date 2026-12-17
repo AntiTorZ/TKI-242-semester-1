@@ -23,6 +23,6 @@ std::string toString(const ServiceUnit value);
 /**
  * @brief Получить название единицы измерения в форме «за что?»
  * @param value Единица измерения услуги
- * @return Название вида «минуту», «ГБ», «канал», «SMS»
+ * @return Название вида «минуту», «ГБ», «канал»
  */
 std::string toAccusativeString(const ServiceUnit value);
