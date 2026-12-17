@@ -1,6 +1,5 @@
-#include "../Library/include/CorporateSubscriber.h"
-#include "../Library/include/IndividualSubscriber.h"
 #include "../Library/include/InternetService.h"
+#include "../Library/include/Subscriber.h"
 #include "../Library/include/TelecomCompany.h"
 #include "../Library/include/TvService.h"
 #include "../Library/include/VoiceService.h"
@@ -28,7 +27,7 @@ namespace
         int ivan;
         int petr;
         int maria;
-        int office;
+        int anna;
     };
 
     /**
@@ -62,14 +61,14 @@ namespace
         business.addService(ids.voice, 0.9);
         ids.business = company.addTariff(business);
 
-        const IndividualSubscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", ids.premium, "Петрович");
-        const IndividualSubscriber petr("Пётр", "Соколов", 41, "+7 900 333-44-55", ids.premium);
-        const IndividualSubscriber maria("Мария", "Смирнова", 27, "+7 900 222-33-44", ids.basic);
-        const CorporateSubscriber office("ООО «Ромашка»", "7701234567", "+7 495 100-20-30", ids.business, "Анна Орлова");
+        const Subscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", ids.premium, "Петрович");
+        const Subscriber petr("Пётр", "Соколов", 41, "+7 900 333-44-55", ids.premium);
+        const Subscriber maria("Мария", "Смирнова", 27, "+7 900 222-33-44", ids.basic);
+        const Subscriber anna("Анна", "Орлова", 29, "+7 495 100-20-30", ids.business, "Сергеевна");
         ids.ivan = company.addSubscriber(ivan);
         ids.petr = company.addSubscriber(petr);
         ids.maria = company.addSubscriber(maria);
-        ids.office = company.addSubscriber(office);
+        ids.anna = company.addSubscriber(anna);
         return ids;
     }
 }
@@ -235,41 +234,14 @@ TEST(TariffTests, CalculateCost_InvalidUsage_Throws)
 }
 
 /**
-* @brief Абонент без номера, тарифа или имени не создаётся
+* @brief Абонент без имени, номера или тарифа не создаётся
 */
 TEST(SubscriberTests, Constructor_InvalidData_Throws)
 {
-    EXPECT_THROW(IndividualSubscriber("Иван", "Кузнецов", 34, "", 1), std::invalid_argument);
-    EXPECT_THROW(IndividualSubscriber("Иван", "Кузнецов", 34, "+7 900 111-22-33", 0), std::invalid_argument);
-    EXPECT_THROW(IndividualSubscriber("", "Кузнецов", 34, "+7 900 111-22-33", 1), std::invalid_argument);
-    EXPECT_THROW(IndividualSubscriber("Иван", "Кузнецов", 0, "+7 900 111-22-33", 1), std::invalid_argument);
-}
-
-/**
-* @brief ИНН организации должен содержать 10 или 12 цифр
-*/
-TEST(SubscriberTests, Corporate_InvalidInn_Throws)
-{
-    EXPECT_THROW(CorporateSubscriber("ООО «Ромашка»", "123", "+7 495 100-20-30", 1), std::invalid_argument);
-    EXPECT_THROW(CorporateSubscriber("ООО «Ромашка»", "abcdefghij", "+7 495 100-20-30", 1), std::invalid_argument);
-    EXPECT_NO_THROW(CorporateSubscriber("ООО «Ромашка»", "7701234567", "+7 495 100-20-30", 1));
-}
-
-/**
-* @brief Обход коллекции абонентов базового типа вызывает методы наследников
-*/
-TEST(SubscriberTests, Polymorphism_CollectionOfBase_UsesDerivedMethods)
-{
-    const IndividualSubscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", 1, "Петрович");
-    const CorporateSubscriber office("ООО «Ромашка»", "7701234567", "+7 495 100-20-30", 1);
-
-    const std::vector<std::reference_wrapper<const Subscriber>> subscribers{ivan, office};
-
-    EXPECT_EQ("Физическое лицо", subscribers[0].get().getCategory());
-    EXPECT_EQ("Юридическое лицо", subscribers[1].get().getCategory());
-    EXPECT_EQ("Кузнецов Иван Петрович", subscribers[0].get().getDisplayName());
-    EXPECT_EQ("ООО «Ромашка»", subscribers[1].get().getDisplayName());
-    EXPECT_NE(std::string::npos, subscribers[1].get().getFullInfo().find("7701234567"));
+    EXPECT_THROW(Subscriber("Иван", "Кузнецов", 34, "", 1), std::invalid_argument);
+    EXPECT_THROW(Subscriber("Иван", "Кузнецов", 34, "+7 900 111-22-33", 0), std::invalid_argument);
+    EXPECT_THROW(Subscriber("", "Кузнецов", 34, "+7 900 111-22-33", 1), std::invalid_argument);
+    EXPECT_THROW(Subscriber("Иван", "Кузнецов", 0, "+7 900 111-22-33", 1), std::invalid_argument);
 }
 
 /**
@@ -277,24 +249,11 @@ TEST(SubscriberTests, Polymorphism_CollectionOfBase_UsesDerivedMethods)
 */
 TEST(SubscriberTests, TopUp_IncreasesBalance)
 {
-    IndividualSubscriber subscriber("Иван", "Кузнецов", 34, "+7 900 111-22-33", 1, "", 100.0);
+    Subscriber subscriber("Иван", "Кузнецов", 34, "+7 900 111-22-33", 1, "", 100.0);
     subscriber.topUp(250.0);
     EXPECT_DOUBLE_EQ(350.0, subscriber.getBalance());
     EXPECT_THROW(subscriber.topUp(0.0), std::invalid_argument);
     EXPECT_THROW(subscriber.topUp(-100.0), std::invalid_argument);
-}
-
-/**
-* @brief Организация хранит ИНН, контактное лицо и баланс
-*/
-TEST(SubscriberTests, Corporate_KeepsRequisites)
-{
-    const CorporateSubscriber subscriber("ООО «Ромашка»", "7701234567",
-        "+7 495 100-20-30", 1, "Анна Орлова", 1500.0);
-    EXPECT_EQ("ООО «Ромашка»", subscriber.getCompanyName());
-    EXPECT_EQ("7701234567", subscriber.getInn());
-    EXPECT_EQ("Анна Орлова", subscriber.getContactPerson());
-    EXPECT_DOUBLE_EQ(1500.0, subscriber.getBalance());
 }
 
 /**
@@ -323,7 +282,7 @@ TEST(TelecomCompanyTests, AddTariff_EmptyTariff_Throws)
 TEST(TelecomCompanyTests, AddSubscriber_UnknownTariff_Throws)
 {
     TelecomCompany company("СвязьТелеком", "ул. Связи, 12");
-    const IndividualSubscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", 999);
+    const Subscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", 999);
     EXPECT_THROW(company.addSubscriber(ivan), std::invalid_argument);
 }
 
@@ -342,7 +301,7 @@ TEST(TelecomCompanyTests, AddDuplicate_Throws)
     company.addTariff(tariff);
     EXPECT_THROW(company.addTariff(tariff), std::invalid_argument);
 
-    const IndividualSubscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", tariff.getId());
+    const Subscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", tariff.getId());
     company.addSubscriber(ivan);
     EXPECT_THROW(company.addSubscriber(ivan), std::invalid_argument);
 }
@@ -394,7 +353,7 @@ TEST(TelecomCompanyTests, MostPopularTariffs_SkipsTariffsWithoutSubscribers)
         tariff.addService(serviceId, 1.0);
         tariffIds[i] = company.addTariff(tariff);
     }
-    const IndividualSubscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", tariffIds[0]);
+    const Subscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", tariffIds[0]);
     company.addSubscriber(ivan);
 
     const auto leaders = company.getMostPopularTariffs(3);
@@ -433,7 +392,7 @@ TEST(TelecomCompanyTests, TariffDistribution_RoundedPercentsSumTo100)
         Tariff tariff(names[i], 100.0);
         tariff.addService(serviceId, 1.0);
         const int tariffId = company.addTariff(tariff);
-        const IndividualSubscriber subscriber("Имя", "Фамилия", 30,
+        const Subscriber subscriber("Имя", "Фамилия", 30,
             "+7 900 000-00-0" + std::to_string(i), tariffId);
         company.addSubscriber(subscriber);
     }
@@ -514,7 +473,7 @@ TEST(TelecomCompanyTests, SetTariffPrice_ChangesPrice)
 }
 
 /**
-* @brief Поиск находит абонента по фамилии и организацию по ИНН
+* @brief Поиск находит абонента по фамилии и по номеру телефона
 */
 TEST(TelecomCompanyTests, Search_FindsSubscribersAndServices)
 {
@@ -522,9 +481,9 @@ TEST(TelecomCompanyTests, Search_FindsSubscribersAndServices)
     fillCompany(company);
 
     EXPECT_EQ(1u, company.searchSubscribers("Кузнецов").size());
-    EXPECT_EQ(1u, company.searchSubscribers("7701234567").size());
-    EXPECT_EQ(1u, company.searchSubscribers("Юридическое лицо").size());
+    EXPECT_EQ(1u, company.searchSubscribers("+7 495 100-20-30").size());
     EXPECT_TRUE(company.searchSubscribers("Нет такого").empty());
+    EXPECT_TRUE(company.searchSubscribers("").empty());
     EXPECT_EQ(1u, company.searchServices("Цифровое ТВ").size());
 }
 
