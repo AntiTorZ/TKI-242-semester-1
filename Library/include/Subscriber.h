@@ -7,17 +7,51 @@
  */
 class Subscriber
 {
-    friend class TelecomCompany; ///< Смену тарифа разрешает только компания
+    /**
+     * @brief Смену тарифа разрешает только компания
+     */
+    friend class TelecomCompany;
 
 private:
-    int id;                  ///< Уникальный идентификатор, выдаётся автоматически
-    std::string name;        ///< Имя
-    std::string surname;     ///< Фамилия
-    std::string patronymic;  ///< Отчество (при наличии)
-    int age;                 ///< Возраст в годах
-    std::string phoneNumber; ///< Номер телефона (лицевой счёт)
-    int tariffId;            ///< Идентификатор тарифа обслуживания
-    double balance;          ///< Баланс лицевого счёта, руб.
+    /**
+     * @brief Уникальный идентификатор, выдаётся автоматически
+     */
+    int id;
+
+    /**
+     * @brief Имя
+     */
+    std::string name;
+
+    /**
+     * @brief Фамилия
+     */
+    std::string surname;
+
+    /**
+     * @brief Отчество (при наличии)
+     */
+    std::string patronymic;
+
+    /**
+     * @brief Возраст в годах
+     */
+    int age;
+
+    /**
+     * @brief Номер телефона (лицевой счёт)
+     */
+    std::string phoneNumber;
+
+    /**
+     * @brief Идентификатор тарифа обслуживания
+     */
+    int tariffId;
+
+    /**
+     * @brief Баланс лицевого счёта, руб.
+     */
+    double balance;
 
     /**
      * @brief Сменить тариф абонента (вызывается компанией после проверки тарифа)
@@ -44,9 +78,23 @@ public:
                const std::string& patronymic = "",
                const double balance = 0.0);
 
-    int getId() const;                         ///< Идентификатор абонента
-    int getTariffId() const;                   ///< Идентификатор тарифа
-    double getBalance() const;                 ///< Баланс, руб.
+    /**
+     * @brief Получить идентификатор абонента
+     * @return Идентификатор абонента
+     */
+    int getId() const;
+
+    /**
+     * @brief Получить идентификатор тарифа
+     * @return Идентификатор тарифа
+     */
+    int getTariffId() const;
+
+    /**
+     * @brief Получить баланс лицевого счёта
+     * @return Баланс, руб.
+     */
+    double getBalance() const;
 
     /**
      * @brief Получить фамилию, имя и отчество одной строкой
