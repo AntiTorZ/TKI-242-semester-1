@@ -3,7 +3,6 @@
 #include "Library/include/TelecomCompany.h"
 #include "Library/include/TvService.h"
 #include "Library/include/VoiceService.h"
-#include <functional>
 #include <iostream>
 #include <map>
 #include <vector>
@@ -50,14 +49,15 @@ int main()
     company.addSubscriber(maria);
     company.addSubscriber(anna);
 
-    // Коллекция объектов базового типа, заполненная объектами типов-наследников
-    const std::vector<std::reference_wrapper<const Service>> catalog{internet, voice, tv};
-
     std::cout << "=== Компания ===\n" << company.getFullInfo();
 
-    // Задание 1: обход коллекции как коллекции базового класса
+    // Задание 1: список услуг, обход коллекций компании
     std::cout << "\n=== 1. Список услуг ===\n";
-    for (const Service& service : catalog)
+    for (const InternetService& service : company.getInternetServices())
+        std::cout << service.getFullInfo() << '\n';
+    for (const VoiceService& service : company.getVoiceServices())
+        std::cout << service.getFullInfo() << '\n';
+    for (const TvService& service : company.getTvServices())
         std::cout << service.getFullInfo() << '\n';
 
     std::cout << "=== 2. Тарифы и цена за единицу услуги ===\n" << company.getTariffsInfo();
