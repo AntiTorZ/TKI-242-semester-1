@@ -10,7 +10,6 @@ enum class ServiceUnit
     Minute,   // Минута разговора
     Gigabyte, // Гигабайт трафика
     Channel,  // Телеканал
-    Message,  // SMS-сообщение
     Count     // Количество единиц измерения
 };
 
