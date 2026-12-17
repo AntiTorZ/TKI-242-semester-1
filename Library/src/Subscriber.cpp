@@ -15,14 +15,24 @@ namespace
     }
 }
 
-Subscriber::Subscriber(const std::string& phoneNumber,
+Subscriber::Subscriber(const std::string& name,
+                       const std::string& surname,
+                       const int age,
+                       const std::string& phoneNumber,
                        const int tariffId,
+                       const std::string& patronymic,
                        const double balance)
     : id(nextId()),
+      name(name),
+      surname(surname),
+      patronymic(patronymic),
+      age(age),
       phoneNumber(phoneNumber),
       tariffId(tariffId),
       balance(balance)
 {
+    if (this->name.empty() || this->surname.empty() || age <= 0)
+        throw std::invalid_argument("Поля имя, фамилия и возраст обязательны");
     if (this->phoneNumber.empty())
         throw std::invalid_argument("Номер телефона абонента обязателен");
     if (tariffId <= 0)
@@ -32,6 +42,26 @@ Subscriber::Subscriber(const std::string& phoneNumber,
 int Subscriber::getId() const
 {
     return id;
+}
+
+const std::string& Subscriber::getName() const
+{
+    return name;
+}
+
+const std::string& Subscriber::getSurname() const
+{
+    return surname;
+}
+
+const std::string& Subscriber::getPatronymic() const
+{
+    return patronymic;
+}
+
+int Subscriber::getAge() const
+{
+    return age;
 }
 
 const std::string& Subscriber::getPhoneNumber() const
@@ -47,6 +77,11 @@ int Subscriber::getTariffId() const
 double Subscriber::getBalance() const
 {
     return balance;
+}
+
+std::string Subscriber::getFullName() const
+{
+    return surname + " " + name + (patronymic.empty() ? "" : " " + patronymic);
 }
 
 void Subscriber::setTariff(const int newTariffId)
@@ -66,8 +101,8 @@ void Subscriber::topUp(const double amount)
 std::string Subscriber::getFullInfo() const
 {
     return "ID: " + std::to_string(id)
-        + "\nКатегория: " + getCategory()
-        + "\nАбонент: " + getDisplayName()
+        + "\nАбонент: " + getFullName()
+        + "\nВозраст: " + std::to_string(age)
         + "\nНомер: " + phoneNumber
         + "\nТариф ID: " + std::to_string(tariffId)
         + "\nБаланс: " + formatDouble(balance) + " руб.\n";
@@ -77,8 +112,7 @@ bool Subscriber::matches(const std::string& query) const
 {
     if (query.empty())
         return false;
-    return getDisplayName().find(query) != std::string::npos
+    return getFullName().find(query) != std::string::npos
         || phoneNumber.find(query) != std::string::npos
-        || getCategory().find(query) != std::string::npos
         || std::to_string(id) == query;
 }
