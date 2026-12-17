@@ -8,6 +8,10 @@
 #include <vector>
 #include <windows.h>
 
+/**
+ * @brief Точка входа в демонстрационную программу
+ * @return 0 при успешном завершении программы
+ */
 int main()
 {
     SetConsoleCP(CP_UTF8);
