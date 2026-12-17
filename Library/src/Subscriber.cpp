@@ -44,31 +44,6 @@ int Subscriber::getId() const
     return id;
 }
 
-const std::string& Subscriber::getName() const
-{
-    return name;
-}
-
-const std::string& Subscriber::getSurname() const
-{
-    return surname;
-}
-
-const std::string& Subscriber::getPatronymic() const
-{
-    return patronymic;
-}
-
-int Subscriber::getAge() const
-{
-    return age;
-}
-
-const std::string& Subscriber::getPhoneNumber() const
-{
-    return phoneNumber;
-}
-
 int Subscriber::getTariffId() const
 {
     return tariffId;
