@@ -45,11 +45,6 @@ public:
                const double balance = 0.0);
 
     int getId() const;                         ///< Идентификатор абонента
-    const std::string& getName() const;        ///< Имя
-    const std::string& getSurname() const;     ///< Фамилия
-    const std::string& getPatronymic() const;  ///< Отчество или пустая строка
-    int getAge() const;                        ///< Возраст в годах
-    const std::string& getPhoneNumber() const; ///< Номер телефона
     int getTariffId() const;                   ///< Идентификатор тарифа
     double getBalance() const;                 ///< Баланс, руб.
 
