@@ -32,7 +32,6 @@ public:
     const std::string& getName() const;       ///< Название услуги
     ServiceUnit getUnit() const;              ///< Единица измерения услуги
     std::string getUnitName() const;          ///< Название единицы измерения
-    const std::string& getDescription() const;///< Пояснение к услуге или пустая строка
 
     /**
      * @brief Получить вид услуги
