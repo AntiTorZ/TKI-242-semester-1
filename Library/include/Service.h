@@ -9,10 +9,25 @@
 class Service
 {
 private:
-    int id;                  ///< Уникальный идентификатор, выдаётся автоматически
-    std::string name;        ///< Название услуги
-    ServiceUnit unit;        ///< Единица измерения, в которой тарифицируется услуга
-    std::string description; ///< Пояснение к услуге (может быть пустым)
+    /**
+     * @brief Уникальный идентификатор, выдаётся автоматически
+     */
+    int id;
+
+    /**
+     * @brief Название услуги
+     */
+    std::string name;
+
+    /**
+     * @brief Единица измерения, в которой тарифицируется услуга
+     */
+    ServiceUnit unit;
+
+    /**
+     * @brief Пояснение к услуге (может быть пустым)
+     */
+    std::string description;
 
 protected:
     /**
@@ -26,12 +41,34 @@ protected:
             const std::string& description = "");
 
 public:
-    virtual ~Service() = default; ///< Виртуальный деструктор
+    /**
+     * @brief Виртуальный деструктор
+     */
+    virtual ~Service() = default;
 
-    int getId() const;                        ///< Идентификатор услуги
-    const std::string& getName() const;       ///< Название услуги
-    ServiceUnit getUnit() const;              ///< Единица измерения услуги
-    std::string getUnitName() const;          ///< Название единицы измерения
+    /**
+     * @brief Получить идентификатор услуги
+     * @return Идентификатор услуги
+     */
+    int getId() const;
+
+    /**
+     * @brief Получить название услуги
+     * @return Название услуги
+     */
+    const std::string& getName() const;
+
+    /**
+     * @brief Получить единицу измерения услуги
+     * @return Единица измерения услуги
+     */
+    ServiceUnit getUnit() const;
+
+    /**
+     * @brief Получить название единицы измерения
+     * @return Название единицы измерения
+     */
+    std::string getUnitName() const;
 
     /**
      * @brief Получить вид услуги
