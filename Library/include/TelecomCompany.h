@@ -1,7 +1,5 @@
 #pragma once
 
-#include "CorporateSubscriber.h"
-#include "IndividualSubscriber.h"
 #include "InternetService.h"
 #include "Service.h"
 #include "Subscriber.h"
@@ -24,16 +22,16 @@ public:
      */
     struct TariffShare
     {
-        int tariffId;             ///< Идентификатор тарифа
-        std::string tariffName;   ///< Название тарифа
-        int subscriberCount;      ///< Количество абонентов на тарифе
-        double percent;           ///< Доля абонентов на тарифе, %
+        int tariffId;           ///< Идентификатор тарифа
+        std::string tariffName; ///< Название тарифа
+        int subscriberCount;    ///< Количество абонентов на тарифе
+        double percent;         ///< Доля абонентов на тарифе, %
     };
 
     /** @brief Коллекция ссылок на услуги базового типа */
     using ServiceList = std::vector<std::reference_wrapper<const Service>>;
 
-    /** @brief Коллекция ссылок на абонентов базового типа */
+    /** @brief Коллекция ссылок на абонентов */
     using SubscriberList = std::vector<std::reference_wrapper<const Subscriber>>;
 
 private:
@@ -44,8 +42,7 @@ private:
     std::vector<VoiceService> voiceServices;       ///< Услуги телефонии
     std::vector<TvService> tvServices;             ///< Услуги телевидения
     std::vector<Tariff> tariffs;                   ///< Тарифы компании
-    std::vector<IndividualSubscriber> individualSubscribers; ///< Абоненты-физлица
-    std::vector<CorporateSubscriber> corporateSubscribers;   ///< Абоненты-юрлица
+    std::vector<Subscriber> subscribers;           ///< Абоненты компании
 
     /**
      * @brief Проверить, занята ли услуга с таким идентификатором
@@ -53,13 +50,6 @@ private:
      * @return true, если услуга с таким ID уже добавлена
      */
     bool hasServiceId(const int id) const;
-
-    /**
-     * @brief Проверить, занят ли абонент с таким идентификатором
-     * @param id Идентификатор абонента
-     * @return true, если абонент с таким ID уже добавлен
-     */
-    bool hasSubscriberId(const int id) const;
 
     /**
      * @brief Найти тариф для изменения
@@ -71,7 +61,7 @@ private:
     /**
      * @brief Найти абонента для изменения
      * @param id Идентификатор абонента
-     * @return Ссылка на абонента базового типа
+     * @return Ссылка на абонента
      */
     Subscriber& findSubscriber(const int id);
 
@@ -115,18 +105,11 @@ public:
     int addTariff(const Tariff& tariff);
 
     /**
-     * @brief Добавить абонента — физическое лицо (сохраняется копия)
+     * @brief Добавить абонента (сохраняется копия)
      * @param subscriber Абонент; его тариф должен существовать
      * @return Идентификатор добавленного абонента
      */
-    int addSubscriber(const IndividualSubscriber& subscriber);
-
-    /**
-     * @brief Добавить абонента — юридическое лицо (сохраняется копия)
-     * @param subscriber Абонент; его тариф должен существовать
-     * @return Идентификатор добавленного абонента
-     */
-    int addSubscriber(const CorporateSubscriber& subscriber);
+    int addSubscriber(const Subscriber& subscriber);
 
     /**
      * @brief Получить все услуги как коллекцию базового типа
@@ -138,10 +121,10 @@ public:
     const std::vector<Tariff>& getTariffs() const;
 
     /**
-     * @brief Получить всех абонентов как коллекцию базового типа
-     * @return Ссылки на абонентов (действительны до следующего addSubscriber)
+     * @brief Получить всех абонентов
+     * @return Ссылка на список абонентов (действительна до следующего addSubscriber)
      */
-    SubscriberList getSubscribers() const;
+    const std::vector<Subscriber>& getSubscribers() const;
 
     const Service& getService(const int id) const;      ///< Найти услугу по ID
     const Tariff& getTariff(const int id) const;        ///< Найти тариф по ID
@@ -218,7 +201,7 @@ public:
     double calculateMonthlyCost(const int subscriberId, const std::map<int, double>& usage) const;
 
     /**
-     * @brief Найти абонентов по имени, номеру, категории или ID
+     * @brief Найти абонентов по ФИО, номеру телефона или ID
      * @param query Текст для поиска (подстрока, регистр учитывается)
      * @return Ссылки на найденных абонентов
      */
