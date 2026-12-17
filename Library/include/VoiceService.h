@@ -9,7 +9,10 @@
 class VoiceService : public Service
 {
 private:
-    CallDirection direction; ///< Направление вызовов, которые покрывает услуга
+    /**
+     * @brief Направление вызовов, которые покрывает услуга
+     */
+    CallDirection direction;
 
 public:
     /**
@@ -22,10 +25,34 @@ public:
                  const CallDirection direction,
                  const std::string& description = "");
 
-    CallDirection getDirection() const; ///< Направление вызовов
-    std::string getDirectionName() const;///< Название направления вызовов
+    /**
+     * @brief Получить направление вызовов
+     * @return Направление вызовов
+     */
+    CallDirection getDirection() const;
 
-    std::string getCategory() const override; ///< Вид услуги: «Телефония»
-    std::string getFullInfo() const override; ///< Данные услуги и направление вызовов
-    bool matches(const std::string& query) const override; ///< Поиск и по направлению
+    /**
+     * @brief Получить название направления вызовов
+     * @return Название направления вызовов
+     */
+    std::string getDirectionName() const;
+
+    /**
+     * @brief Получить вид услуги
+     * @return «Телефония»
+     */
+    std::string getCategory() const override;
+
+    /**
+     * @brief Получить полную информацию об услуге
+     * @return Данные услуги и направление вызовов
+     */
+    std::string getFullInfo() const override;
+
+    /**
+     * @brief Проверить, встречается ли запрос в данных услуги или в направлении вызовов
+     * @param query Текст для поиска (подстрока, регистр учитывается)
+     * @return true, если непустой запрос найден хотя бы в одном поле
+     */
+    bool matches(const std::string& query) const override;
 };
