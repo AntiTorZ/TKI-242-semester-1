@@ -22,27 +22,72 @@ public:
      */
     struct TariffShare
     {
-        int tariffId;           ///< Идентификатор тарифа
-        std::string tariffName; ///< Название тарифа
-        int subscriberCount;    ///< Количество абонентов на тарифе
-        double percent;         ///< Доля абонентов на тарифе, %
+        /**
+         * @brief Идентификатор тарифа
+         */
+        int tariffId;
+
+        /**
+         * @brief Название тарифа
+         */
+        std::string tariffName;
+
+        /**
+         * @brief Количество абонентов на тарифе
+         */
+        int subscriberCount;
+
+        /**
+         * @brief Доля абонентов на тарифе, %
+         */
+        double percent;
     };
 
-    /** @brief Коллекция ссылок на услуги базового типа */
+    /**
+     * @brief Коллекция ссылок на услуги базового типа
+     */
     using ServiceList = std::vector<std::reference_wrapper<const Service>>;
 
-    /** @brief Коллекция ссылок на абонентов */
+    /**
+     * @brief Коллекция ссылок на абонентов
+     */
     using SubscriberList = std::vector<std::reference_wrapper<const Subscriber>>;
 
 private:
-    std::string name;         ///< Название компании
-    std::string address;      ///< Адрес компании
+    /**
+     * @brief Название компании
+     */
+    std::string name;
 
-    std::vector<InternetService> internetServices; ///< Услуги Интернета
-    std::vector<VoiceService> voiceServices;       ///< Услуги телефонии
-    std::vector<TvService> tvServices;             ///< Услуги телевидения
-    std::vector<Tariff> tariffs;                   ///< Тарифы компании
-    std::vector<Subscriber> subscribers;           ///< Абоненты компании
+    /**
+     * @brief Адрес компании
+     */
+    std::string address;
+
+    /**
+     * @brief Услуги Интернета
+     */
+    std::vector<InternetService> internetServices;
+
+    /**
+     * @brief Услуги телефонии
+     */
+    std::vector<VoiceService> voiceServices;
+
+    /**
+     * @brief Услуги телевидения
+     */
+    std::vector<TvService> tvServices;
+
+    /**
+     * @brief Тарифы компании
+     */
+    std::vector<Tariff> tariffs;
+
+    /**
+     * @brief Абоненты компании
+     */
+    std::vector<Subscriber> subscribers;
 
     /**
      * @brief Проверить, занята ли услуга с таким идентификатором
@@ -73,8 +118,17 @@ public:
      */
     TelecomCompany(const std::string& name, const std::string& address);
 
-    const std::string& getName() const;    ///< Название компании
-    const std::string& getAddress() const; ///< Адрес компании
+    /**
+     * @brief Получить название компании
+     * @return Название компании
+     */
+    const std::string& getName() const;
+
+    /**
+     * @brief Получить адрес компании
+     * @return Адрес компании
+     */
+    const std::string& getAddress() const;
 
     /**
      * @brief Добавить услугу Интернета (сохраняется копия)
@@ -117,7 +171,28 @@ public:
      */
     ServiceList getServices() const;
 
-    /** @brief Получить все тарифы */
+    /**
+     * @brief Получить услуги Интернета
+     * @return Ссылка на список услуг Интернета (действительна до следующего addService)
+     */
+    const std::vector<InternetService>& getInternetServices() const;
+
+    /**
+     * @brief Получить услуги телефонии
+     * @return Ссылка на список услуг телефонии (действительна до следующего addService)
+     */
+    const std::vector<VoiceService>& getVoiceServices() const;
+
+    /**
+     * @brief Получить услуги телевидения
+     * @return Ссылка на список услуг телевидения (действительна до следующего addService)
+     */
+    const std::vector<TvService>& getTvServices() const;
+
+    /**
+     * @brief Получить все тарифы
+     * @return Ссылка на список тарифов (действительна до следующего addTariff)
+     */
     const std::vector<Tariff>& getTariffs() const;
 
     /**
@@ -126,9 +201,26 @@ public:
      */
     const std::vector<Subscriber>& getSubscribers() const;
 
-    const Service& getService(const int id) const;      ///< Найти услугу по ID
-    const Tariff& getTariff(const int id) const;        ///< Найти тариф по ID
-    const Subscriber& getSubscriber(const int id) const;///< Найти абонента по ID
+    /**
+     * @brief Найти услугу по идентификатору
+     * @param id Идентификатор услуги
+     * @return Ссылка на услугу базового типа
+     */
+    const Service& getService(const int id) const;
+
+    /**
+     * @brief Найти тариф по идентификатору
+     * @param id Идентификатор тарифа
+     * @return Ссылка на тариф
+     */
+    const Tariff& getTariff(const int id) const;
+
+    /**
+     * @brief Найти абонента по идентификатору
+     * @param id Идентификатор абонента
+     * @return Ссылка на абонента
+     */
+    const Subscriber& getSubscriber(const int id) const;
 
     /**
      * @brief Задание 2: список тарифов и цена за единицу услуги
