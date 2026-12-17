@@ -129,6 +129,21 @@ TelecomCompany::ServiceList TelecomCompany::getServices() const
     return result;
 }
 
+const std::vector<InternetService>& TelecomCompany::getInternetServices() const
+{
+    return internetServices;
+}
+
+const std::vector<VoiceService>& TelecomCompany::getVoiceServices() const
+{
+    return voiceServices;
+}
+
+const std::vector<TvService>& TelecomCompany::getTvServices() const
+{
+    return tvServices;
+}
+
 const std::vector<Tariff>& TelecomCompany::getTariffs() const
 {
     return tariffs;
