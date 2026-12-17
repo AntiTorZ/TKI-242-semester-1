@@ -8,8 +8,15 @@
 class TvService : public Service
 {
 private:
-    int channelCount;     ///< Количество доступных телеканалов
-    bool highDefinition;  ///< Признак вещания в высоком разрешении
+    /**
+     * @brief Количество доступных телеканалов
+     */
+    int channelCount;
+
+    /**
+     * @brief Признак вещания в высоком разрешении
+     */
+    bool highDefinition;
 
 public:
     /**
@@ -24,10 +31,34 @@ public:
               const bool highDefinition = false,
               const std::string& description = "");
 
-    int getChannelCount() const;   ///< Количество телеканалов
-    bool isHighDefinition() const; ///< Есть ли вещание в HD
+    /**
+     * @brief Получить количество телеканалов
+     * @return Количество телеканалов
+     */
+    int getChannelCount() const;
 
-    std::string getCategory() const override; ///< Вид услуги: «Телевидение»
-    std::string getFullInfo() const override; ///< Данные услуги, число каналов и HD
-    bool matches(const std::string& query) const override; ///< Поиск и по признаку HD
+    /**
+     * @brief Проверить, есть ли вещание в HD
+     * @return true, если вещание ведётся в высоком разрешении
+     */
+    bool isHighDefinition() const;
+
+    /**
+     * @brief Получить вид услуги
+     * @return «Телевидение»
+     */
+    std::string getCategory() const override;
+
+    /**
+     * @brief Получить полную информацию об услуге
+     * @return Данные услуги, количество каналов и признак HD
+     */
+    std::string getFullInfo() const override;
+
+    /**
+     * @brief Проверить, встречается ли запрос в данных услуги или в признаке HD
+     * @param query Текст для поиска (подстрока, регистр учитывается)
+     * @return true, если непустой запрос найден хотя бы в одном поле
+     */
+    bool matches(const std::string& query) const override;
 };
