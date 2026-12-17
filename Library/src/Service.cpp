@@ -48,11 +48,6 @@ std::string Service::getUnitName() const
     return toString(unit);
 }
 
-const std::string& Service::getDescription() const
-{
-    return description;
-}
-
 std::string Service::getFullInfo() const
 {
     return "ID: " + std::to_string(id)
