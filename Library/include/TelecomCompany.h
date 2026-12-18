@@ -214,9 +214,9 @@ public:
     /**
      * @brief Задание 3: абоненты, обслуживаемые по данному тарифу
      * @param tariffId Идентификатор тарифа
-     * @return Ссылки на абонентов тарифа
+     * @return Копии абонентов, обслуживаемых по этому тарифу
      */
-    SubscriberList getSubscribersByTariff(const int tariffId) const;
+    std::vector<Subscriber> getSubscribersByTariff(const int tariffId) const;
 
     /**
      * @brief Задание 3: список абонентов тарифа в текстовом виде
@@ -278,16 +278,16 @@ public:
     /**
      * @brief Найти абонентов по ФИО, номеру телефона или ID
      * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return Ссылки на найденных абонентов
+     * @return Копии найденных абонентов
      */
-    SubscriberList searchSubscribers(const std::string& query) const;
+    std::vector<Subscriber> searchSubscribers(const std::string& query) const;
 
     /**
      * @brief Найти услуги по названию, описанию, виду услуги или ID
      * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return Ссылки на найденные услуги
+     * @return Идентификаторы найденных услуг
      */
-    ServiceList searchServices(const std::string& query) const;
+    std::vector<int> searchServices(const std::string& query) const;
 
     /**
      * @brief Получить краткую сводку о компании
