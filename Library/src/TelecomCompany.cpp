@@ -218,7 +218,7 @@ std::vector<Subscriber> TelecomCompany::getSubscribersByTariff(const int tariffI
 
 std::string TelecomCompany::getSubscribersByTariffInfo(const int tariffId) const
 {
-    const SubscriberList found = getSubscribersByTariff(tariffId);
+    const std::vector<Subscriber> found = getSubscribersByTariff(tariffId);
     std::string result = "Тариф «" + getTariff(tariffId).getName()
         + "», абонентов: " + std::to_string(found.size()) + "\n\n";
     for (const Subscriber& subscriber : found)
