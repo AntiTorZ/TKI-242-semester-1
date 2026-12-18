@@ -117,18 +117,6 @@ int TelecomCompany::addSubscriber(const Subscriber& subscriber)
     return subscriber.getId();
 }
 
-TelecomCompany::ServiceList TelecomCompany::getServices() const
-{
-    ServiceList result;
-    for (const InternetService& service : internetServices)
-        result.push_back(service);
-    for (const VoiceService& service : voiceServices)
-        result.push_back(service);
-    for (const TvService& service : tvServices)
-        result.push_back(service);
-    return result;
-}
-
 const std::vector<InternetService>& TelecomCompany::getInternetServices() const
 {
     return internetServices;
@@ -218,10 +206,10 @@ std::string TelecomCompany::getTariffsInfo() const
     return result;
 }
 
-TelecomCompany::SubscriberList TelecomCompany::getSubscribersByTariff(const int tariffId) const
+std::vector<Subscriber> TelecomCompany::getSubscribersByTariff(const int tariffId) const
 {
     getTariff(tariffId);
-    SubscriberList result;
+    std::vector<Subscriber> result;
     for (const Subscriber& subscriber : subscribers)
         if (subscriber.getTariffId() == tariffId)
             result.push_back(subscriber);
@@ -330,27 +318,27 @@ double TelecomCompany::calculateMonthlyCost(const int subscriberId, const std::m
     return getTariff(getSubscriber(subscriberId).getTariffId()).calculateCost(usage);
 }
 
-TelecomCompany::SubscriberList TelecomCompany::searchSubscribers(const std::string& query) const
+std::vector<Subscriber> TelecomCompany::searchSubscribers(const std::string& query) const
 {
-    SubscriberList result;
+    std::vector<Subscriber> result;
     for (const Subscriber& subscriber : subscribers)
         if (subscriber.matches(query))
             result.push_back(subscriber);
     return result;
 }
 
-TelecomCompany::ServiceList TelecomCompany::searchServices(const std::string& query) const
+std::vector<int> TelecomCompany::searchServices(const std::string& query) const
 {
-    ServiceList result;
+    std::vector<int> result;
     for (const InternetService& service : internetServices)
         if (service.matches(query))
-            result.push_back(service);
+            result.push_back(service.getId());
     for (const VoiceService& service : voiceServices)
         if (service.matches(query))
-            result.push_back(service);
+            result.push_back(service.getId());
     for (const TvService& service : tvServices)
         if (service.matches(query))
-            result.push_back(service);
+            result.push_back(service.getId());
     return result;
 }
 
