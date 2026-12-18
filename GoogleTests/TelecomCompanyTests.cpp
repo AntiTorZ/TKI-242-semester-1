@@ -5,7 +5,6 @@
 #include "../Library/include/VoiceService.h"
 #include <gtest/gtest.h>
 #include <cmath>
-#include <functional>
 #include <map>
 #include <stdexcept>
 #include <string>
@@ -95,22 +94,24 @@ TEST(ServiceTests, Id_DifferentServices_AreUnique)
 }
 
 /**
-* @brief Обход коллекции базового класса вызывает методы наследников
+* @brief Вызов через ссылку на базовый тип приводит к методам наследников
 */
-TEST(ServiceTests, Polymorphism_CollectionOfBase_UsesDerivedMethods)
+TEST(ServiceTests, Polymorphism_BaseReference_UsesDerivedMethods)
 {
     const InternetService internet("Домашний интернет", 100, true);
     const VoiceService voice("Звонки по России", CallDirection::Domestic);
     const TvService tv("Цифровое ТВ", 120, true);
 
-    const std::vector<std::reference_wrapper<const Service>> services{internet, voice, tv};
+    const Service& first = internet;
+    const Service& second = voice;
+    const Service& third = tv;
 
-    EXPECT_EQ("Интернет", services[0].get().getCategory());
-    EXPECT_EQ("Телефония", services[1].get().getCategory());
-    EXPECT_EQ("Телевидение", services[2].get().getCategory());
-    EXPECT_NE(std::string::npos, services[0].get().getFullInfo().find("100 Мбит/с"));
-    EXPECT_NE(std::string::npos, services[1].get().getFullInfo().find("По России"));
-    EXPECT_NE(std::string::npos, services[2].get().getFullInfo().find("Каналов: 120"));
+    EXPECT_EQ("Интернет", first.getCategory());
+    EXPECT_EQ("Телефония", second.getCategory());
+    EXPECT_EQ("Телевидение", third.getCategory());
+    EXPECT_NE(std::string::npos, first.getFullInfo().find("100 Мбит/с"));
+    EXPECT_NE(std::string::npos, second.getFullInfo().find("По России"));
+    EXPECT_NE(std::string::npos, third.getFullInfo().find("Каналов: 120"));
 }
 
 /**
@@ -494,7 +495,9 @@ TEST(TelecomCompanyTests, Collections_ExposeAllEntities)
 {
     TelecomCompany company("СвязьТелеком", "ул. Связи, 12");
     fillCompany(company);
-    EXPECT_EQ(3u, company.getServices().size());
+    EXPECT_EQ(1u, company.getInternetServices().size());
+    EXPECT_EQ(1u, company.getVoiceServices().size());
+    EXPECT_EQ(1u, company.getTvServices().size());
     EXPECT_EQ(3u, company.getTariffs().size());
     EXPECT_EQ(4u, company.getSubscribers().size());
     EXPECT_EQ("СвязьТелеком", company.getName());
