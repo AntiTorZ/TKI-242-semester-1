@@ -6,7 +6,6 @@
 #include "Tariff.h"
 #include "TvService.h"
 #include "VoiceService.h"
-#include <functional>
 #include <map>
 #include <string>
 #include <vector>
@@ -42,16 +41,6 @@ public:
          */
         double percent;
     };
-
-    /**
-     * @brief Коллекция ссылок на услуги базового типа
-     */
-    using ServiceList = std::vector<std::reference_wrapper<const Service>>;
-
-    /**
-     * @brief Коллекция ссылок на абонентов
-     */
-    using SubscriberList = std::vector<std::reference_wrapper<const Subscriber>>;
 
 private:
     /**
