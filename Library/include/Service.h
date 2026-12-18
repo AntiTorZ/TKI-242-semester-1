@@ -4,7 +4,7 @@
 #include <string>
 
 /**
- * @brief Абстрактный базовый класс услуги связи
+ * @brief Базовый класс услуги связи
  */
 class Service
 {
@@ -29,18 +29,18 @@ private:
      */
     std::string description;
 
-protected:
+public:
     /**
      * @brief Создать услугу связи
      * @param name Название услуги (непустое)
      * @param unit Единица измерения услуги
-     * @param description Пояснение к услуге; пустая строка
+     * @param description Пояснение к услуге (по умолчанию пустая строка)
+     * @throw std::invalid_argument Если название пустое или единица измерения указана неверно
      */
     Service(const std::string& name,
             const ServiceUnit unit,
             const std::string& description = "");
 
-public:
     /**
      * @brief Виртуальный деструктор
      */
@@ -72,9 +72,9 @@ public:
 
     /**
      * @brief Получить вид услуги
-     * @return Название вида («Интернет», «Телефония», «Телевидение»)
+     * @return Название вида услуги
      */
-    virtual std::string getCategory() const = 0;
+    virtual std::string getCategory() const;
 
     /**
      * @brief Получить полную информацию об услуге
