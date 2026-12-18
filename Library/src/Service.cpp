@@ -17,7 +17,7 @@ namespace
 Service::Service(const std::string& name,
                  const ServiceUnit unit,
                  const std::string& description)
-    : id(nextId()),
+    : id(0),
       name(name),
       unit(unit),
       description(description)
@@ -26,6 +26,8 @@ Service::Service(const std::string& name,
         throw std::invalid_argument("Название услуги обязательно");
     if (unit == ServiceUnit::Count)
         throw std::invalid_argument("Единица измерения услуги указана неверно");
+    static_cast<void>(toString(unit));
+    id = nextId();
 }
 
 int Service::getId() const
@@ -46,6 +48,11 @@ ServiceUnit Service::getUnit() const
 std::string Service::getUnitName() const
 {
     return toString(unit);
+}
+
+std::string Service::getCategory() const
+{
+    return "Услуга связи";
 }
 
 std::string Service::getFullInfo() const
