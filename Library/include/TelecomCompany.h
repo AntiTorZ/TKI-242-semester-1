@@ -155,12 +155,6 @@ public:
     int addSubscriber(const Subscriber& subscriber);
 
     /**
-     * @brief Получить все услуги как коллекцию базового типа
-     * @return Ссылки на услуги (действительны до следующего addService)
-     */
-    ServiceList getServices() const;
-
-    /**
      * @brief Получить услуги Интернета
      * @return Ссылка на список услуг Интернета (действительна до следующего addService)
      */
