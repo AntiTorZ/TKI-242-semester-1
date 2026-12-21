@@ -73,10 +73,6 @@ int main()
     for (const Subscriber& subscriber : company.getSubscribers())
         std::cout << subscriber.getFullInfo() << '\n';
 
-    const std::map<int, double> usage{{internetId, 0.0}, {voiceId, 120.0}, {tvId, 1.0}};
-    std::cout << "Стоимость месяца для Кузнецова И.П.: "
-              << company.calculateMonthlyCost(ivanId, usage) << " руб.\n";
-
     company.changeTariff(ivanId, basicId);
     std::cout << "После смены тарифа:\n" << company.getTariffDistributionInfo();
 
