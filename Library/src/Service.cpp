@@ -64,13 +64,3 @@ std::string Service::getFullInfo() const
         + "\nОписание: " + (description.empty() ? "не указано" : description)
         + "\n";
 }
-
-bool Service::matches(const std::string& query) const
-{
-    if (query.empty())
-        return false;
-    return name.find(query) != std::string::npos
-        || description.find(query) != std::string::npos
-        || getCategory().find(query) != std::string::npos
-        || std::to_string(id) == query;
-}
