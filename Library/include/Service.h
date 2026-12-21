@@ -81,11 +81,4 @@ public:
      * @return Многострочный текст с данными услуги
      */
     virtual std::string getFullInfo() const;
-
-    /**
-     * @brief Проверить, встречается ли запрос в названии, описании, виде услуги или совпадает с ID
-     * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return true, если непустой запрос найден хотя бы в одном поле или равен ID
-     */
-    virtual bool matches(const std::string& query) const;
 };
