@@ -1,0 +1,79 @@
+#include "Library/include/InternetService.h"
+#include "Library/include/Subscriber.h"
+#include "Library/include/TelecomCompany.h"
+#include "Library/include/TvService.h"
+#include "Library/include/VoiceService.h"
+#include <iostream>
+#include <vector>
+#include <windows.h>
+
+/**
+ * @brief Точка входа в демонстрационную программу
+ * @return 0 при успешном завершении программы
+ */
+int main()
+{
+    SetConsoleCP(CP_UTF8);
+    SetConsoleOutputCP(CP_UTF8);
+
+    TelecomCompany company("СвязьТелеком", "г. Москва, ул. Связи, 12");
+
+    // Объекты типов-наследников создаются на стеке
+    const InternetService internet("Домашний интернет 100", 100, true, "Безлимитный трафик");
+    const VoiceService voice("Звонки по России", CallDirection::Domestic);
+    const TvService tv("Цифровое ТВ", 120, true);
+
+    const int internetId = company.addService(internet);
+    const int voiceId = company.addService(voice);
+    const int tvId = company.addService(tv);
+
+    Tariff basic("Базовый", 300.0);
+    basic.addService(voiceId, 1.5);
+    const int basicId = company.addTariff(basic);
+
+    Tariff premium("Всё включено", 900.0);
+    premium.addService(internetId, 0.0);
+    premium.addService(voiceId, 0.5);
+    premium.addService(tvId, 2.0);
+    const int premiumId = company.addTariff(premium);
+
+    Tariff business("Корпоративный", 2500.0);
+    business.addService(internetId, 10.0);
+    business.addService(voiceId, 0.9);
+    const int businessId = company.addTariff(business);
+
+    const Subscriber ivan("Иван", "Кузнецов", 34, "+7 900 111-22-33", premiumId, "Петрович", 500.0);
+    const Subscriber petr("Пётр", "Соколов", 41, "+7 900 333-44-55", premiumId);
+    const Subscriber maria("Мария", "Смирнова", 27, "+7 900 222-33-44", basicId);
+    const Subscriber anna("Анна", "Орлова", 29, "+7 495 100-20-30", businessId, "Сергеевна", 12000.0);
+
+    const int ivanId = company.addSubscriber(ivan);
+    company.addSubscriber(petr);
+    company.addSubscriber(maria);
+    company.addSubscriber(anna);
+
+    std::cout << "=== Компания ===\n" << company.getFullInfo();
+
+    // Задание 1: список услуг, обход коллекций компании
+    std::cout << "\n=== 1. Список услуг ===\n";
+    for (const InternetService& service : company.getInternetServices())
+        std::cout << service.getFullInfo() << '\n';
+    for (const VoiceService& service : company.getVoiceServices())
+        std::cout << service.getFullInfo() << '\n';
+    for (const TvService& service : company.getTvServices())
+        std::cout << service.getFullInfo() << '\n';
+
+    std::cout << "=== 2. Тарифы и цена за единицу услуги ===\n" << company.getTariffsInfo();
+    std::cout << "=== 3. Абоненты выбранного тарифа ===\n" << company.getSubscribersByTariffInfo(premiumId);
+    std::cout << "=== 4. Самые распространённые тарифы ===\n" << company.getMostPopularTariffsInfo(2);
+    std::cout << "=== 5. Процентное распределение тарифов ===\n" << company.getTariffDistributionInfo();
+
+    std::cout << "\n=== Абоненты ===\n";
+    for (const Subscriber& subscriber : company.getSubscribers())
+        std::cout << subscriber.getFullInfo() << '\n';
+
+    company.changeTariff(ivanId, basicId);
+    std::cout << "После смены тарифа:\n" << company.getTariffDistributionInfo();
+
+    return 0;
+}
