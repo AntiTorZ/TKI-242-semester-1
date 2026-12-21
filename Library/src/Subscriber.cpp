@@ -82,12 +82,3 @@ std::string Subscriber::getFullInfo() const
         + "\nТариф ID: " + std::to_string(tariffId)
         + "\nБаланс: " + formatDouble(balance) + " руб.\n";
 }
-
-bool Subscriber::matches(const std::string& query) const
-{
-    if (query.empty())
-        return false;
-    return getFullName().find(query) != std::string::npos
-        || phoneNumber.find(query) != std::string::npos
-        || std::to_string(id) == query;
-}
