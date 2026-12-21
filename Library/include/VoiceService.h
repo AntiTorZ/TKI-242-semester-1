@@ -48,11 +48,4 @@ public:
      * @return Данные услуги и направление вызовов
      */
     std::string getFullInfo() const override;
-
-    /**
-     * @brief Проверить, встречается ли запрос в данных услуги или в направлении вызовов
-     * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return true, если непустой запрос найден хотя бы в одном поле
-     */
-    bool matches(const std::string& query) const override;
 };
