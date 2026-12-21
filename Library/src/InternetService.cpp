@@ -34,9 +34,3 @@ std::string InternetService::getFullInfo() const
         + "Скорость: " + std::to_string(speedMbps) + " Мбит/с\n"
         + "Безлимит: " + (unlimited ? "да" : "нет") + "\n";
 }
-
-bool InternetService::matches(const std::string& query) const
-{
-    return Service::matches(query)
-        || (unlimited && query == "безлимит");
-}
