@@ -31,9 +31,3 @@ std::string VoiceService::getFullInfo() const
     return Service::getFullInfo()
         + "Направление: " + getDirectionName() + "\n";
 }
-
-bool VoiceService::matches(const std::string& query) const
-{
-    return Service::matches(query)
-        || getDirectionName().find(query) != std::string::npos;
-}
