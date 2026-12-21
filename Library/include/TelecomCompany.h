@@ -268,28 +268,6 @@ public:
     void setTariffPrice(const int tariffId, const int serviceId, const double price);
 
     /**
-     * @brief Рассчитать стоимость месяца для абонента по потреблению
-     * @param subscriberId Идентификатор абонента
-     * @param usage Потребление: идентификатор услуги -> количество единиц
-     * @return Стоимость месяца, руб.
-     */
-    double calculateMonthlyCost(const int subscriberId, const std::map<int, double>& usage) const;
-
-    /**
-     * @brief Найти абонентов по ФИО, номеру телефона или ID
-     * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return Копии найденных абонентов
-     */
-    std::vector<Subscriber> searchSubscribers(const std::string& query) const;
-
-    /**
-     * @brief Найти услуги по названию, описанию, виду услуги или ID
-     * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return Идентификаторы найденных услуг
-     */
-    std::vector<int> searchServices(const std::string& query) const;
-
-    /**
      * @brief Получить краткую сводку о компании
      * @return Название, адрес и количество услуг, тарифов и абонентов
      */
