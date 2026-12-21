@@ -96,11 +96,4 @@ public:
      * @return Таблица цен за единицу
      */
     const std::map<int, double>& getPrices() const;
-
-    /**
-     * @brief Рассчитать стоимость месяца по потреблению
-     * @param usage Потребление: идентификатор услуги -> количество единиц
-     * @return Абонентская плата плюс стоимость потреблённых единиц услуг
-     */
-    double calculateCost(const std::map<int, double>& usage) const;
 };
