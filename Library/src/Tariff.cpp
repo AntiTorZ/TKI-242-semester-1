@@ -83,15 +83,3 @@ const std::map<int, double>& Tariff::getPrices() const
 {
     return pricePerUnit;
 }
-
-double Tariff::calculateCost(const std::map<int, double>& usage) const
-{
-    double total = monthlyFee;
-    for (const auto& entry : usage)
-    {
-        if (entry.second < 0.0)
-            throw std::invalid_argument("Потребление не может быть отрицательным");
-        total += getPricePerUnit(entry.first) * entry.second;
-    }
-    return total;
-}
