@@ -313,35 +313,6 @@ void TelecomCompany::setTariffPrice(const int tariffId, const int serviceId, con
     tariff.addService(serviceId, price);
 }
 
-double TelecomCompany::calculateMonthlyCost(const int subscriberId, const std::map<int, double>& usage) const
-{
-    return getTariff(getSubscriber(subscriberId).getTariffId()).calculateCost(usage);
-}
-
-std::vector<Subscriber> TelecomCompany::searchSubscribers(const std::string& query) const
-{
-    std::vector<Subscriber> result;
-    for (const Subscriber& subscriber : subscribers)
-        if (subscriber.matches(query))
-            result.push_back(subscriber);
-    return result;
-}
-
-std::vector<int> TelecomCompany::searchServices(const std::string& query) const
-{
-    std::vector<int> result;
-    for (const InternetService& service : internetServices)
-        if (service.matches(query))
-            result.push_back(service.getId());
-    for (const VoiceService& service : voiceServices)
-        if (service.matches(query))
-            result.push_back(service.getId());
-    for (const TvService& service : tvServices)
-        if (service.matches(query))
-            result.push_back(service.getId());
-    return result;
-}
-
 std::string TelecomCompany::getFullInfo() const
 {
     return name + "\nАдрес: " + address
