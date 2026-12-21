@@ -54,11 +54,4 @@ public:
      * @return Данные услуги, количество каналов и признак HD
      */
     std::string getFullInfo() const override;
-
-    /**
-     * @brief Проверить, встречается ли запрос в данных услуги или в признаке HD
-     * @param query Текст для поиска (подстрока, регистр учитывается)
-     * @return true, если непустой запрос найден хотя бы в одном поле
-     */
-    bool matches(const std::string& query) const override;
 };
