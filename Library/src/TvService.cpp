@@ -34,9 +34,3 @@ std::string TvService::getFullInfo() const
         + "Каналов: " + std::to_string(channelCount) + "\n"
         + "HD: " + (highDefinition ? "да" : "нет") + "\n";
 }
-
-bool TvService::matches(const std::string& query) const
-{
-    return Service::matches(query)
-        || (highDefinition && query == "HD");
-}
